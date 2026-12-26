@@ -1,0 +1,507 @@
+EPERM 1
+ENOENT 2
+ESRCH 3
+EINTR 4
+EIO 5
+ENXIO 6
+E2BIG 7
+ENOEXEC 8
+EBADF 9
+ECHILD 10
+EAGAIN 11
+ENOMEM 12
+EACCES 13
+EFAULT 14
+ENOTBLK 15
+EBUSY 16
+EEXIST 17
+EXDEV 18
+ENODEV 19
+ENOTDIR 20
+EISDIR 21
+EINVAL 22
+ENFILE 23
+EMFILE 24
+ENOTTY 25
+ETXTBSY 26
+EFBIG 27
+ENOSPC 28
+ESPIPE 29
+EROFS 30
+EMLINK 31
+EPIPE 32
+EDOM 33
+ERANGE 34
+ENOMSG 35
+EIDRM 36
+EDEADLK 45
+ENOLCK 49
+ENOTREADY 46
+EWOULDBLOCK 11
+EINPROGRESS 55
+EALREADY 56
+ENOTSOCK 57
+EDESTADDRREQ 58
+EMSGSIZE 59
+EPROTOTYPE 60
+ENOPROTOOPT 61
+EPROTONOSUPPORT 62
+ESOCKTNOSUPPORT 63
+EOPNOTSUPP 64
+EPFNOSUPPORT 65
+EAFNOSUPPORT 66
+EADDRINUSE 67
+EADDRNOTAVAIL 68
+ENETDOWN 69
+ENETUNREACH 70
+ENETRESET 71
+ECONNABORTED 72
+ECONNRESET 73
+ENOBUFS 74
+EISCONN 75
+ENOTCONN 76
+ESHUTDOWN 77
+ETIMEDOUT 78
+ECONNREFUSED 79
+EHOSTDOWN 80
+EHOSTUNREACH 81
+ELOOP 85
+ENAMETOOLONG 86
+ENOTEMPTY 17
+EDQUOT 88
+ESTALE 52
+ENOSYS 109
+ECANCELED 117
+EOVERFLOW 127
+EILSEQ 116
+EPROTO 121
+ENOTSUP 124
+EBADMSG 120
+ENOLINK 126
+EOWNERDEAD 95
+ENOTRECOVERABLE 94
+ETIME 119
+ENODATA 122
+EMULTIHOP 125
+O_RDONLY 0
+O_WRONLY 1
+O_RDWR 2
+O_APPEND 8
+O_CREAT 256
+O_EXCL 1024
+O_TRUNC 512
+O_NONBLOCK 4
+O_NDELAY 32768
+O_NOCTTY 2048
+O_CLOEXEC 8388608
+O_DIRECTORY 524288
+O_NOFOLLOW 16777216
+O_SYNC 16
+O_DSYNC 4194304
+O_LARGEFILE 67108864
+O_SEARCH 32
+O_EXEC 32
+O_DIRECT 134217728
+F_DUPFD 0
+F_GETFD 1
+F_SETFD 2
+F_GETFL 3
+F_SETFL 4
+F_GETLK 11
+F_SETLK 12
+F_SETLKW 13
+F_DUPFD_CLOEXEC 16
+FD_CLOEXEC 1
+F_RDLCK 1
+F_WRLCK 2
+F_UNLCK 3
+AT_FDCWD -2
+AT_SYMLINK_NOFOLLOW 1
+AT_REMOVEDIR 1
+AT_EACCESS 1
+AT_SYMLINK_FOLLOW 2
+R_OK 4
+W_OK 2
+X_OK 1
+F_OK 0
+UTIME_NOW -2
+UTIME_OMIT -3
+SIGHUP 1
+SIGINT 2
+SIGQUIT 3
+SIGILL 4
+SIGTRAP 5
+SIGABRT 6
+SIGEMT 7
+SIGFPE 8
+SIGKILL 9
+SIGBUS 10
+SIGSEGV 11
+SIGSYS 12
+SIGPIPE 13
+SIGALRM 14
+SIGTERM 15
+SIGURG 16
+SIGSTOP 17
+SIGTSTP 18
+SIGCONT 19
+SIGCHLD 20
+SIGTTIN 21
+SIGTTOU 22
+SIGIO 23
+SIGXCPU 24
+SIGXFSZ 25
+SIGWINCH 28
+SIGPWR 29
+SIGUSR1 30
+SIGUSR2 31
+SIGPROF 32
+SIGVTALRM 34
+SIGDANGER 33
+SIG_BLOCK 0
+SIG_UNBLOCK 1
+SIG_SETMASK 2
+SA_ONSTACK 1
+SA_RESETHAND 2
+SA_RESTART 8
+SA_SIGINFO 256
+SA_NODEFER 512
+SA_NOCLDWAIT 1024
+SA_NOCLDSTOP 4
+NSIG 256
+SIGSTKSZ 4096
+MINSIGSTKSZ 1200
+POLLIN 1
+POLLPRI 4
+POLLOUT 2
+POLLRDNORM 16
+POLLWRNORM 2
+POLLRDBAND 32
+POLLWRBAND 64
+POLLERR 16384
+POLLHUP 8192
+POLLNVAL 32768
+AF_UNSPEC 0
+AF_UNIX 1
+AF_INET 2
+AF_INET6 24
+SOCK_STREAM 1
+SOCK_DGRAM 2
+SOCK_RAW 3
+SOCK_SEQPACKET 5
+SOCK_CLOEXEC undefined
+SOCK_NONBLOCK undefined
+SOL_SOCKET 65535
+SO_ERROR 4103
+SO_REUSEADDR 4
+SO_KEEPALIVE 8
+SO_BROADCAST 32
+SO_SNDBUF 4097
+SO_RCVBUF 4098
+SO_PEERID 4105
+SO_REUSEPORT 512
+SO_SNDTIMEO 4101
+SO_RCVTIMEO 4102
+SO_LINGER 128
+SO_TYPE 4104
+SOMAXCONN 1024
+SHUT_RD 0
+SHUT_WR 1
+SHUT_RDWR 2
+MSG_OOB 1
+MSG_PEEK 2
+MSG_DONTWAIT undefined
+MSG_WAITALL 64
+MSG_TRUNC 16
+MSG_CTRUNC 32
+MSG_NOSIGNAL 256
+SCM_RIGHTS 1
+IPPROTO_TCP 6
+IPPROTO_UDP 17
+IPPROTO_IPV6 41
+IPV6_V6ONLY 37
+TCP_NODELAY 1
+CLOCK_REALTIME 9
+CLOCK_MONOTONIC 10
+CLOCK_PROCESS_CPUTIME_ID 11
+CLOCK_THREAD_CPUTIME_ID 12
+PROT_NONE 0
+PROT_READ 1
+PROT_WRITE 2
+PROT_EXEC 4
+MAP_SHARED 1
+MAP_PRIVATE 2
+MAP_FIXED 256
+MAP_ANON 16
+MAP_FAILED -1
+MS_SYNC 32
+MS_ASYNC 16
+MS_INVALIDATE 64
+MADV_DONTNEED 4
+_SC_PAGESIZE 48
+_SC_NPROCESSORS_ONLN 72
+_SC_OPEN_MAX 4
+_SC_IOV_MAX 58
+SEEK_SET 0
+SEEK_CUR 1
+SEEK_END 2
+RLIMIT_NOFILE 7
+RLIMIT_CORE 4
+RLIMIT_STACK 3
+RLIMIT_DATA 2
+RLIMIT_CPU 0
+RLIMIT_FSIZE 1
+RLIMIT_AS 6
+RLIM_INFINITY 9223372036854775807
+RUSAGE_SELF 0
+RUSAGE_CHILDREN -1
+RUSAGE_THREAD 1
+WNOHANG 1
+WUNTRACED 2
+S_IFMT 61440
+S_IFREG 32768
+S_IFDIR 16384
+S_IFCHR 8192
+S_IFBLK 24576
+S_IFIFO 4096
+S_IFLNK 40960
+S_IFSOCK 49152
+PATH_MAX 1023
+NAME_MAX undefined
+MAXPATHLEN undefined
+IOV_MAX 16
+RTLD_LAZY 4
+RTLD_NOW 2
+RTLD_LOCAL 524288
+RTLD_GLOBAL 65536
+RTLD_MEMBER 262144
+RTLD_NOLOAD undefined
+RTLD_NODELETE undefined
+TCSANOW 0
+TCSADRAIN 1
+TCSAFLUSH 2
+TCIFLUSH 0
+TCOFLUSH 1
+TCIOFLUSH 2
+TIOCGWINSZ 1074295912
+TIOCSWINSZ -2146929561
+FIONREAD 1074030207
+FIONBIO -2147195266
+TIOCSCTTY undefined
+NCCS 16
+VINTR 0
+VQUIT 1
+VERASE 2
+VKILL 3
+VEOF 4
+VEOL 5
+VSTART 7
+VSTOP 8
+VSUSP 9
+VMIN 4
+VTIME 5
+IGNBRK 1
+BRKINT 2
+IGNPAR 4
+PARMRK 8
+INPCK 16
+ISTRIP 32
+INLCR 64
+IGNCR 128
+ICRNL 256
+IXON 512
+IXOFF 1024
+IXANY 4096
+OPOST 1
+ONLCR 4
+ECHO 8
+ECHOE 16
+ECHOK 32
+ECHONL 64
+ICANON 2
+IEXTEN 2097152
+ISIG 1
+NOFLSH 128
+TOSTOP 65536
+CS8 48
+CSIZE 48
+PARENB 256
+CREAD 128
+CLOCAL 2048
+PTHREAD_STACK_MIN 16384
+PTHREAD_CREATE_DETACHED 1
+PTHREAD_CREATE_JOINABLE 0
+PTHREAD_CANCEL_ENABLE 1
+PTHREAD_CANCEL_DISABLE 0
+LOCK_SH undefined
+LOCK_EX undefined
+LOCK_NB undefined
+LOCK_UN undefined
+sizeof time_t 8 align 8 signed 1
+sizeof suseconds_t 4 align 4 signed 1
+sizeof off_t 8 align 8 signed 1
+sizeof off64_t 8 align 8 signed 1
+sizeof ino_t 8 align 8 signed 0
+sizeof ino64_t 8 align 8 signed 0
+sizeof dev_t 8 align 8 signed 0
+sizeof dev64_t 8 align 8 signed 0
+sizeof mode_t 4 align 4 signed 0
+sizeof nlink_t 2 align 2 signed 1
+sizeof uid_t 4 align 4 signed 0
+sizeof gid_t 4 align 4 signed 0
+sizeof pid_t 4 align 4 signed 1
+sizeof blksize_t 8 align 8 signed 1
+sizeof blkcnt_t 8 align 8 signed 1
+sizeof socklen_t 4 align 4 signed 0
+sizeof sa_family_t 1 align 1 signed 0
+sizeof clock_t 4 align 4 signed 1
+sizeof clockid_t 8 align 8 signed 1
+sizeof nfds_t 4 align 4 signed 0
+sizeof rlim_t 8 align 8 signed 0
+sizeof wchar_t 4 align 4 signed 0
+sizeof cc_t 1 align 1 signed 0
+sizeof tcflag_t 4 align 4 signed 0
+sizeof speed_t 4 align 4 signed 0
+sizeof pthread_key_t 4 align 4 signed 0
+sizeof pthread_t 4 align 4 signed 0
+sizeof ssize_t 8 align 8 signed 1
+sizeof in_port_t 2 align 2 signed 0
+sizeof struct timespec 16 align 8
+sizeof struct timeval 16 align 8
+sizeof struct stat 176 align 8
+sizeof struct stat64 176 align 8
+sizeof struct dirent 280 align 8
+sizeof struct termios 32 align 4
+sizeof struct winsize 8 align 2
+sizeof struct pollfd 8 align 4
+sizeof struct sigaction 48 align 8
+sizeof sigset_t 32 align 8
+sizeof siginfo_t 64 align 8
+sizeof stack_t 40 align 8
+sizeof struct iovec 16 align 8
+sizeof struct msghdr 48 align 8
+sizeof struct cmsghdr 12 align 4
+sizeof struct sockaddr 16 align 1
+sizeof struct sockaddr_in 16 align 4
+sizeof struct sockaddr_in6 28 align 4
+sizeof struct sockaddr_un 1025 align 1
+sizeof struct sockaddr_storage 1288 align 8
+sizeof struct addrinfo 56 align 8
+sizeof struct rlimit 16 align 8
+sizeof struct rusage 144 align 8
+sizeof struct utsname 160 align 1
+sizeof struct flock 32 align 8
+sizeof struct linger 8 align 4
+sizeof pthread_mutex_t 64 align 8
+sizeof pthread_cond_t 48 align 8
+sizeof pthread_attr_t 8 align 8
+sizeof pthread_rwlock_t 80 align 8
+sizeof sem_t 4 align 4
+sizeof pthread_once_t 72 align 8
+sizeof pthread_condattr_t 8 align 8
+sizeof long double 8 align 4
+struct stat.st_dev off 0 size 8
+struct stat.st_ino off 8 size 8
+struct stat.st_mode off 16 size 4
+struct stat.st_nlink off 20 size 2
+struct stat.st_flag off 22 size 2
+struct stat.st_uid off 24 size 4
+struct stat.st_gid off 28 size 4
+struct stat.st_rdev off 32 size 8
+struct stat.st_size off 168 size 8
+struct stat.st_atim off 48 size 16
+struct stat.st_mtim off 64 size 16
+struct stat.st_ctim off 80 size 16
+struct stat.st_blksize off 96 size 8
+struct stat.st_blocks off 104 size 8
+struct stat64.st_dev off 0 size 8
+struct stat64.st_ino off 8 size 8
+struct stat64.st_mode off 16 size 4
+struct stat64.st_nlink off 20 size 2
+struct stat64.st_uid off 24 size 4
+struct stat64.st_gid off 28 size 4
+struct stat64.st_rdev off 32 size 8
+struct stat64.st_ssize off 40 size 4
+struct stat64.st_blksize off 96 size 8
+struct stat64.st_blocks off 104 size 8
+struct stat64.st_atim off 48 size 16
+struct stat64.st_mtim off 64 size 16
+struct stat64.st_ctim off 80 size 16
+struct stat64.st_size off 168 size 8
+struct dirent.d_offset off 0 size 8
+struct dirent.d_ino off 8 size 8
+struct dirent.d_reclen off 16 size 2
+struct dirent.d_namlen off 18 size 2
+struct dirent.d_name off 20 size 256
+struct timespec.tv_sec off 0 size 8
+struct timespec.tv_nsec off 8 size 8
+struct timeval.tv_sec off 0 size 8
+struct timeval.tv_usec off 8 size 4
+struct termios.c_iflag off 0 size 4
+struct termios.c_oflag off 4 size 4
+struct termios.c_cflag off 8 size 4
+struct termios.c_lflag off 12 size 4
+struct termios.c_cc off 16 size 16
+struct winsize.ws_row off 0 size 2
+struct winsize.ws_col off 2 size 2
+struct winsize.ws_xpixel off 4 size 2
+struct winsize.ws_ypixel off 6 size 2
+struct pollfd.fd off 0 size 4
+struct pollfd.events off 4 size 2
+struct pollfd.revents off 6 size 2
+struct sigaction.sa_handler off 0 size 8
+struct sigaction.sa_mask off 8 size 32
+struct sigaction.sa_flags off 40 size 4
+siginfo_t.si_signo off 0 size 4
+siginfo_t.si_errno off 4 size 4
+siginfo_t.si_code off 8 size 4
+siginfo_t.si_pid off 12 size 4
+siginfo_t.si_uid off 16 size 4
+siginfo_t.si_status off 20 size 4
+siginfo_t.si_addr off 24 size 8
+struct msghdr.msg_name off 0 size 8
+struct msghdr.msg_namelen off 8 size 4
+struct msghdr.msg_iov off 16 size 8
+struct msghdr.msg_iovlen off 24 size 4
+struct msghdr.msg_control off 32 size 8
+struct msghdr.msg_controllen off 40 size 4
+struct msghdr.msg_flags off 44 size 4
+struct cmsghdr.cmsg_len off 0 size 4
+struct cmsghdr.cmsg_level off 4 size 4
+struct cmsghdr.cmsg_type off 8 size 4
+struct sockaddr.sa_len off 0 size 1
+struct sockaddr.sa_family off 1 size 1
+struct sockaddr.sa_data off 2 size 14
+struct sockaddr_in.sin_len off 0 size 1
+struct sockaddr_in.sin_family off 1 size 1
+struct sockaddr_in.sin_port off 2 size 2
+struct sockaddr_in.sin_addr off 4 size 4
+struct sockaddr_in6.sin6_len off 0 size 1
+struct sockaddr_in6.sin6_family off 1 size 1
+struct sockaddr_in6.sin6_port off 2 size 2
+struct sockaddr_in6.sin6_flowinfo off 4 size 4
+struct sockaddr_in6.sin6_addr off 8 size 16
+struct sockaddr_in6.sin6_scope_id off 24 size 4
+struct sockaddr_un.sun_len off 0 size 1
+struct sockaddr_un.sun_family off 1 size 1
+struct sockaddr_un.sun_path off 2 size 1023
+struct addrinfo.ai_flags off 0 size 4
+struct addrinfo.ai_family off 4 size 4
+struct addrinfo.ai_socktype off 8 size 4
+struct addrinfo.ai_protocol off 12 size 4
+struct addrinfo.ai_addrlen off 16 size 8
+struct addrinfo.ai_canonname off 24 size 8
+struct addrinfo.ai_addr off 32 size 8
+struct addrinfo.ai_next off 40 size 8
+struct utsname.sysname off 0 size 32
+struct utsname.nodename off 32 size 32
+struct utsname.release off 64 size 32
+struct utsname.version off 96 size 32
+struct utsname.machine off 128 size 32
+struct flock.l_type off 0 size 2
+struct flock.l_whence off 2 size 2
+struct flock.l_start off 16 size 8
+struct flock.l_len off 24 size 8
+struct flock.l_sysid off 4 size 4
+struct flock.l_pid off 8 size 4
+struct flock.l_vfs off 12 size 4

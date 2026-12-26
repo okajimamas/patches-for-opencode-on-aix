@@ -1,0 +1,301 @@
+diff --git a/packages/cli/script/build-node.ts b/packages/cli/script/build-node.ts
+index 821cbc19..cf4f7897 100644
+--- a/packages/cli/script/build-node.ts
++++ b/packages/cli/script/build-node.ts
+@@ -42,6 +42,8 @@ const allTargets = [
+   nodeTarget("darwin", "arm64"),
+   nodeTarget("win32", "arm64"),
+   nodeTarget("win32", "x64"),
++  // Bundle only: no SEA and no published native packages for AIX.
++  nodeTarget("aix", "ppc64"),
+ ]
+ const targets = requested
+   ? allTargets.filter((target) => targetName(target) === requested)
+diff --git a/packages/cli/script/node-assets.ts b/packages/cli/script/node-assets.ts
+index e8ccd7f0..ec21bc95 100644
+--- a/packages/cli/script/node-assets.ts
++++ b/packages/cli/script/node-assets.ts
+@@ -20,6 +20,20 @@ export type NodeAsset = {
+ }
+ 
+ export async function collectNodeAssets(target: NodeTarget) {
++  // No published native packages target AIX: ship only the portable assets. Native ones must be built on AIX.
++  if (target.platform === "aix") {
++    return [
++      // The tree-sitter worker, grammars, and wasm are the same on every target.
++      ...getNodeAssets({ platform: "linux", arch: "x64", libc: "glibc" }).filter(
++        (asset) => !asset.key.startsWith("@opentui/core-linux-"),
++      ),
++      { key: photonWasmAsset, source: fileURLToPath(import.meta.resolve(photonWasmAsset)) },
++      ...attentionSoundAssets.map((key) => ({
++        key,
++        source: path.resolve(dir, "../ui/src/assets/audio", path.basename(key)),
++      })),
++    ]
++  }
+   const opencodePty = await resolveOpencodePty({
+     platform: target.platform,
+     arch: target.arch,
+diff --git a/packages/cli/src/node/target.ts b/packages/cli/src/node/target.ts
+index f753ebf8..9e651c5f 100644
+--- a/packages/cli/src/node/target.ts
++++ b/packages/cli/src/node/target.ts
+@@ -1,14 +1,15 @@
+-const platforms = ["darwin", "linux", "win32"] as const
++const platforms = ["darwin", "linux", "win32", "aix"] as const
+ 
+ export type NodeTarget = ReturnType<typeof nodeTarget>
+ 
+ export function nodeTarget(platform: string, arch: string) {
+-  if (!platforms.includes(platform as (typeof platforms)[number]) || (arch !== "arm64" && arch !== "x64")) {
++  const supportedArch = platform === "aix" ? arch === "ppc64" : arch === "arm64" || arch === "x64"
++  if (!platforms.includes(platform as (typeof platforms)[number]) || !supportedArch) {
+     throw new Error(`Unsupported Node executable target: ${platform}-${arch}`)
+   }
+ 
+   const targetPlatform = platform as (typeof platforms)[number]
+-  const targetArch = arch as "arm64" | "x64"
++  const targetArch = arch as "arm64" | "x64" | "ppc64"
+   const nodePtyPackage = `@lydell/node-pty-${targetPlatform}-${targetArch}`
+   const parcelWatcherPackage = `@parcel/watcher-${targetPlatform}-${targetArch}${targetPlatform === "linux" ? "-glibc" : ""}`
+   const fffPackage = `@ff-labs/fff-bin-${targetPlatform}-${targetArch}${targetPlatform === "linux" ? "-gnu" : ""}`
+diff --git a/packages/cli/vite.node.config.ts b/packages/cli/vite.node.config.ts
+index 7083038d..699d76dd 100644
+--- a/packages/cli/vite.node.config.ts
++++ b/packages/cli/vite.node.config.ts
+@@ -1,5 +1,5 @@
+ import path from "node:path"
+-import { readFile } from "node:fs/promises"
++import { readdir, readFile } from "node:fs/promises"
+ import { createRequire } from "node:module"
+ import { defineConfig, type Plugin, type UserConfig } from "vite"
+ import solid from "vite-plugin-solid"
+@@ -106,6 +106,132 @@ ${code.slice(start)}`
+   }
+ }
+ 
++/**
++ * OpenTUI publishes no AIX package, and its JavaScript writes native structs in little-endian order.
++ * Accept the target so a library built on AIX loads from the asset root, and use the host byte order.
++ * Every edit checks how often it applies, so an OpenTUI upgrade fails the build instead of the screen.
++ */
++function opentuiAixPlugin(): Plugin {
++  const littleEndian = "__opentuiLittleEndian"
++  const edits: readonly { from: string | RegExp; to: string; count: number }[] = [
++    { from: "var NATIVE_FILE_NAMES = {", to: 'var NATIVE_FILE_NAMES = {\n  aix: "libopentui.so",', count: 1 },
++    {
++      from: 'target.arch !== "arm64" && target.arch !== "x64"',
++      to: 'target.arch !== "arm64" && target.arch !== "x64" && target.arch !== "ppc64"',
++      count: 1,
++    },
++    // Struct accessors generated as source text.
++    { from: /(`(?:Boolean\()?view\.[gs]et[^`\n]*, )true(\)[^`\n]*`)/g, to: `$1\${${littleEndian}}$2`, count: 0 },
++    // Style records pack four bytes (group, kind, edge, unit) into one word.
++    {
++      from: "const target = group | kind << 8 | edge << 16;\n    const packed = target | unit << 24;",
++      to: `const target = ${littleEndian} ? group | kind << 8 | edge << 16 : (group << 24 | kind << 16 | edge << 8) >>> 0;
++    const packed = ${littleEndian} ? target | unit << 24 : (target | unit) >>> 0;`,
++      count: 1,
++    },
++    {
++      from: "(this.words[last + 6] & 16777215) === target",
++      to: `(this.words[last + 6] & (${littleEndian} ? 16777215 : 4294967040)) >>> 0 === target`,
++      count: 1,
++    },
++    { from: "const group = packedA & 255;", to: `const group = ${littleEndian} ? packedA & 255 : packedA >>> 24;`, count: 1 },
++    { from: "const unitA = packedA >>> 24;", to: `const unitA = ${littleEndian} ? packedA >>> 24 : packedA & 255;`, count: 1 },
++    { from: "const unitB = packedB >>> 24;", to: `const unitB = ${littleEndian} ? packedB >>> 24 : packedB & 255;`, count: 1 },
++    // opentui.h fixes these lengths as little-endian on every host.
++    {
++      from: "elements.forEach((element, index) => words[layout.size / 4 + index] = element.byteLength);",
++      to: "elements.forEach((element, index) => new DataView(words.buffer).setUint32(layout.size + index * 4, element.byteLength, true));",
++      count: 1,
++    },
++  ]
++  return {
++    name: "opencode:opentui-aix",
++    enforce: "pre",
++    transform(code) {
++      if (!code.includes("var NATIVE_FILE_NAMES = {")) return
++      let next = code
++      for (const edit of edits) {
++        const found = next.split(edit.from).length - 1
++        if (typeof edit.from === "string" ? found !== edit.count : found === 0) {
++          this.error(`OpenTUI changed: found ${found} of ${String(edit.from)}`)
++        }
++        next = typeof edit.from === "string" ? next.replaceAll(edit.from, () => edit.to) : next.replace(edit.from, edit.to)
++      }
++      // Struct accessors (bun-ffi-structs) and video records; session and event records above stay little-endian.
++      let accessors = 0
++      next = next
++        .split("\n")
++        .map((line) => {
++          if (/lengths\.setUint32|elements\.forEach/.test(line)) return line
++          return line.replace(/(\bview\.(?:get|set)(?:Ui|I|BigUi|BigI|Fl)[^;`]*?, )true\)/g, (_, head: string) => {
++            accessors++
++            return `${head}${littleEndian})`
++          })
++        })
++        .join("\n")
++      if (accessors < 50) this.error(`OpenTUI changed: found only ${accessors} struct accessors`)
++      return `const ${littleEndian} = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;\n${next}`
++    },
++  }
++}
++
++/**
++ * The Claude Agent SDK is not under an open source license, and it drives a Claude Code executable that does not exist
++ * for AIX. Leave it out: the provider reports it as not installed.
++ */
++function omitClaudeAgentSdkPlugin(): Plugin {
++  return {
++    name: "opencode:omit-claude-agent-sdk",
++    enforce: "pre",
++    transform(code, id) {
++      if (!id.replaceAll("\\", "/").endsWith("/claude-agent/claude/sdk.ts")) return
++      const transformed = code.replace(
++        'import("#claude-agent-sdk")',
++        'Promise.reject(new Error("The Claude Agent SDK is unavailable on AIX"))',
++      )
++      if (transformed === code) this.error("Failed to leave out the Claude Agent SDK")
++      return transformed
++    },
++    generateBundle() {
++      const bundled = [...this.getModuleIds()].find((id) => id.includes("@anthropic-ai/claude-agent-sdk/"))
++      if (bundled) this.error(`The Claude Agent SDK is still bundled: ${bundled}`)
++    },
++  }
++}
++
++/** Writes the license texts of every bundled package next to the bundle, for redistribution in an AIX package. */
++function thirdPartyLicensesPlugin(): Plugin {
++  return {
++    name: "opencode:third-party-licenses",
++    async generateBundle() {
++      const roots = new Set<string>()
++      for (const id of this.getModuleIds()) {
++        const match = /^\0?(.*[/\\]node_modules[/\\](?:@[^/\\]+[/\\])?[^/\\]+)[/\\]/.exec(id)
++        if (match) roots.add(match[1])
++      }
++      const sections = new Map<string, string>()
++      const missing: string[] = []
++      for (const root of roots) {
++        const manifest = await readFile(path.join(root, "package.json"), "utf8").then(JSON.parse, () => undefined)
++        if (!manifest?.name) continue
++        const name = `${manifest.name}@${manifest.version}`
++        const files = (await readdir(root)).filter((file) => /^(licen[cs]e|copying|notice)/i.test(file)).toSorted()
++        const texts = await Promise.all(files.map((file) => readFile(path.join(root, file), "utf8").catch(() => "")))
++        const license = typeof manifest.license === "string" ? manifest.license : (manifest.license?.type ?? "unknown")
++        if (files.length === 0) missing.push(name)
++        sections.set(name, [`${name} (${license})`, ...texts.map((text) => text.trim())].filter(Boolean).join("\n\n"))
++      }
++      this.info(`license texts for ${sections.size} packages; no license file in: ${missing.join(", ") || "none"}`)
++      const source = [...sections].toSorted(([left], [right]) => (left < right ? -1 : 1)).map(([, text]) => text)
++      this.emitFile({
++        type: "asset",
++        fileName: "THIRD_PARTY_LICENSES.txt",
++        source: `${source.join(`\n\n${"-".repeat(80)}\n\n`)}\n`,
++      })
++    },
++  }
++}
++
+ const resolve = {
+   alias: [
+     { find: /^solid-js\/store$/, replacement: "solid-js/store/dist/store.js" },
+@@ -267,6 +393,7 @@ export function mainConfig(input: NodeBuildInput): UserConfig {
+       rawTextPlugin(input.modelsSnapshot),
+       runtimeRequirePlugin(),
+       fffNodePlugin(),
++      ...(input.target.platform === "aix" ? [opentuiAixPlugin(), omitClaudeAgentSdkPlugin(), thirdPartyLicensesPlugin()] : []),
+       simulationGraphPlugin(),
+       solid({
+         solid: {
+diff --git a/packages/core/src/plugin/provider/amazon-bedrock.ts b/packages/core/src/plugin/provider/amazon-bedrock.ts
+index b9744c32..2f210234 100644
+--- a/packages/core/src/plugin/provider/amazon-bedrock.ts
++++ b/packages/core/src/plugin/provider/amazon-bedrock.ts
+@@ -24,6 +24,7 @@ export const AmazonBedrockPlugin = define({
+   id: "opencode.provider.amazon.bedrock",
+   effect: Effect.fn(function* (ctx) {
+     const fs = yield* FSUtil.Service
++    const disableEnv = ["1", "true"].includes(process.env.OPENCODE_DISABLE_ENV_PROVIDERS?.toLowerCase() ?? "")
+     const paths = [
+       process.env.AWS_CONFIG_FILE ?? path.join(Global.Path.home, ".aws", "config"),
+       process.env.AWS_SHARED_CREDENTIALS_FILE ?? path.join(Global.Path.home, ".aws", "credentials"),
+@@ -97,7 +98,7 @@ export const AmazonBedrockPlugin = define({
+             ...provider.settings,
+             ...((provider.integrationID ?? provider.id) === Provider.ID.amazonBedrock ? login.settings : {}),
+           }
+-          const chain = typeof settings.profile === "string" || CHAIN_ENV.some((name) => process.env[name])
++          const chain = typeof settings.profile === "string" || (!disableEnv && CHAIN_ENV.some((name) => process.env[name]))
+           // SigV4 authenticates through the AWS default chain rather than a key
+           // credential, so ambient AWS configuration is what makes Bedrock usable.
+           if (chain && provider.activation === "auto") provider.activation = "enabled"
+diff --git a/packages/core/src/plugin/provider/google-vertex.ts b/packages/core/src/plugin/provider/google-vertex.ts
+index 7190b85c..d55bccef 100644
+--- a/packages/core/src/plugin/provider/google-vertex.ts
++++ b/packages/core/src/plugin/provider/google-vertex.ts
+@@ -57,6 +57,7 @@ export const GoogleVertexPlugin = define({
+     const fs = yield* FSUtil.Service
+     const credentials = yield* Credential.Service
+     const bus = yield* Bus.Service
++    const disableEnv = ["1", "true"].includes(process.env.OPENCODE_DISABLE_ENV_PROVIDERS?.toLowerCase() ?? "")
+     const read = (file: string) => fs.readFileStringSafe(file).pipe(Effect.orElseSucceed(() => undefined))
+     // Same lookup as gcloud itself. Only project IDs are read; nothing here contacts Google.
+     const gcloud =
+@@ -178,7 +179,7 @@ export const GoogleVertexPlugin = define({
+         evt.update(item.provider.id, (provider) => {
+           // Vertex authenticates through ADC rather than a key credential, so a
+           // resolvable project is what makes the provider usable.
+-          if (project && provider.activation === "auto") provider.activation = "enabled"
++          if (project && provider.activation === "auto" && (!disableEnv || typeof settings.project === "string")) provider.activation = "enabled"
+           provider.settings = {
+             ...settingsFor(provider),
+             ...(project ? { project } : {}),
+diff --git a/packages/core/src/provider.ts b/packages/core/src/provider.ts
+index 28118eaa..8ba684a8 100644
+--- a/packages/core/src/provider.ts
++++ b/packages/core/src/provider.ts
+@@ -330,6 +330,7 @@ const layer = Layer.effect(
+     // not query dependencies that have already closed.
+     yield* Effect.addFinalizer(() => State.shutdown(state.reload()))
+     let cached: { records: Snapshot["records"]; value: Snapshot } | undefined
++    const disableEnv = ["1", "true"].includes(process.env.OPENCODE_DISABLE_ENV_PROVIDERS?.toLowerCase() ?? "")
+     const snapshot = Effect.fn("Provider.snapshot")(function* () {
+       while (true) {
+         const revision = integrations.revision()
+@@ -350,7 +351,8 @@ const layer = Layer.effect(
+           )
+             return false
+           if (record.provider.activation === "enabled") return true
+-          if (integration?.connections.length) return true
++          // A key that is only in the environment must not pick a hosted provider when this is set.
++          if (integration?.connections.some((connection) => !disableEnv || connection.type !== "env")) return true
+           return record.provider.integrationID === undefined && !integration
+         })
+         // models.dev names catalog providers. One a plugin or config adds without a name of its own, such as a gateway
+diff --git a/packages/core/src/pty/pty.node.ts b/packages/core/src/pty/pty.node.ts
+index 9545edf2..40062443 100644
+--- a/packages/core/src/pty/pty.node.ts
++++ b/packages/core/src/pty/pty.node.ts
+@@ -5,12 +5,16 @@ import type { Opts, Proc } from "./pty.js"
+ 
+ export type { Disp, Exit, Opts, Proc } from "./pty.js"
+ 
+-const pty = createRequire(import.meta.url)(process.env.OPENCODE_NODE_PTY_PATH ?? "@lydell/node-pty") as {
+-  spawn: typeof spawn
++// Lazy: the bundle inlines this module, and a platform without a native PTY (AIX) must still start.
++let pty: { spawn: typeof spawn } | undefined
++function load() {
++  return (pty ??= createRequire(import.meta.url)(process.env.OPENCODE_NODE_PTY_PATH ?? "@lydell/node-pty") as {
++    spawn: typeof spawn
++  })
+ }
+ 
+ function spawnPty(file: string, args: string[], opts: Opts): Proc {
+-  const proc = pty.spawn(file, args, process.platform === "win32" && isSea() ? { ...opts, useConptyDll: true } : opts)
++  const proc = load().spawn(file, args, process.platform === "win32" && isSea() ? { ...opts, useConptyDll: true } : opts)
+   return {
+     pid: proc.pid,
+     onData(listener) {

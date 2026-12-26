@@ -1,0 +1,16 @@
+diff --git a/packages/native/src/clipboard/host.zig b/packages/native/src/clipboard/host.zig
+index d5db9f0..224fa4c 100644
+--- a/packages/native/src/clipboard/host.zig
++++ b/packages/native/src/clipboard/host.zig
+@@ -139,6 +139,11 @@ fn tryJoinThread(thread: std.Thread) bool {
+             thread.join();
+             break :blk true;
+         },
++        // AIX (Zig's `other` OS): no non-blocking join. The worker publishes exited just before it returns.
++        .other => blk: {
++            thread.join();
++            break :blk true;
++        },
+         else => @compileError("Unsupported clipboard worker target"),
+     };
+ }

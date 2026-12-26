@@ -1,0 +1,73 @@
+OpenCode for AIX (unofficial)
+=============================
+
+This is an unofficial port. It is not made, endorsed or supported by Anomaly, the makers of
+OpenCode and OpenTUI. The OpenCode name and logo belong to them. If you find a problem with this
+package, please do not report it to them.
+
+Credit for OpenCode and OpenTUI goes to Anomaly and their contributors. The changes for AIX were
+written by Claude Code, Anthropic's AI coding tool, directed by okajimamas.
+
+Requirements
+------------
+- AIX 7.3 on ppc64, POWER9 or later (tested on POWER10 and POWER11).
+- IBM Open XL C++ Runtime filesets: libc++.rte, libc++abi.rte and libunwind.rte (tested with
+  17.1.3.0). Install them with installp, not rpm.
+  To check: lslpp -L libc++.rte libc++abi.rte libunwind.rte
+- From the AIX Toolbox: ripgrep, which OpenCode uses to search files.
+- Recommended: bash and git. OpenCode expects bash syntax. Without bash, it uses your
+  login shell.
+- About 1 GB of free memory just to start, and about 290 MB of disk space.
+- A UTF-8 terminal. AIX itself does not need a UTF-8 locale.
+
+Usage
+-----
+  /opt/opencode/bin/opencode                 open the terminal UI (the server stops when you leave)
+  /opt/opencode/bin/opencode run "request"   send one request
+  /opt/opencode/bin/opencode --help
+
+The configuration file is ~/.config/opencode/opencode.json. Settings, history and logs are kept in
+these directories, and stay there when you remove the package:
+  ~/.config/opencode  ~/.local/share/opencode  ~/.cache/opencode  ~/.local/state/opencode
+
+Network traffic (read this before you start)
+--------------------------------------------
+To keep prompts away from outside services that you have not configured, this package turns off
+three things by default. This differs from the original OpenCode. Set a variable to 0 to turn the
+original behavior back on.
+  OPENCODE_DISABLE_FREE_MODELS    do not use OpenCode's free hosted models
+  OPENCODE_DISABLE_MODELS_FETCH   do not download the model list from models.opencode.ai at startup
+  OPENCODE_DISABLE_ENV_PROVIDERS  do not use a provider (AWS, OpenAI and so on) only because its
+                                  credentials are in the environment (added by this port)
+Name the model you want in the configuration file. Before you send a prompt, check the model name
+below the input field.
+
+Models running on the same machine are found without any configuration (127.0.0.1, ports 1234, 8000
+and 11434). On a shared machine, OpenCode may pick a model that someone else is running.
+
+This traffic remains:
+- The model services that you configure, or connect to from the UI.
+- Syntax highlighting parts from github.com and raw.githubusercontent.com, the first time a
+  language is shown.
+- The web search and web page tools, when the model uses them. Search words and URLs leave the
+  machine.
+- opencode.ai, if OPENCODE_API_KEY is set.
+- MCP servers and plugins that you configure, and commands that the model runs.
+
+What does not work
+------------------
+- Sound, video, the built-in terminal, automatic detection of file changes, and connections through
+  the Claude Agent SDK.
+- The OpenCode web interface, and updates by opencode itself.
+
+Contents and changes
+--------------------
+- OpenCode 2.6.7 (MIT). This port adds an AIX build target and makes the data passed between
+  JavaScript and native code work on big-endian machines. The Claude Agent SDK is not included.
+- The native part of OpenTUI 0.9.18 (MIT). The Zig code was converted to C and compiled for AIX. It
+  includes lcms2, libwebp, stb, wuffs, Yoga, uucode, parts that come from Ghostty, and GCC's
+  libstdc++ and libgcc (GPLv3 with the GCC Runtime Library Exception).
+- The official AIX build of Node.js 26.15.1, unchanged. Only lib/node is used.
+The changes are in opencode-aix-port.tar.gz in the source package.
+
+The license texts are in licenses/, next to this file.
