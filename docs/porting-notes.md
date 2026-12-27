@@ -1,6 +1,6 @@
 # Porting notes
 
-Notes from porting OpenCode 2.6.7 and OpenTUI 0.9.18 to AIX 7.3 on ppc64, in December 2026.
+Notes from porting OpenCode (commit `d31628b0`, after 2.6.7) and OpenTUI 0.9.18 to AIX 7.3 on ppc64, in December 2026.
 
 ## Approach
 

@@ -42,7 +42,8 @@ provider do not.
 
 ## Contents
 
-- `patches/opencode/`: adds an `aix-ppc64` Node.js bundle to OpenCode 2.6.7 (`d31628b0d7cfbd9cb68dad2ad7cdec9c70736371`)
+- `patches/opencode/`: adds an `aix-ppc64` Node.js bundle to OpenCode
+  (development version `d31628b0d7cfbd9cb68dad2ad7cdec9c70736371`, three days after the 2.6.7 release)
 - `patches/opentui/`: a small patch for OpenTUI 0.9.18
 - `zig-std/`: adds AIX to a copy of the Zig 0.17.1 standard library
 - `opentui/`: builds OpenTUI's native library for AIX

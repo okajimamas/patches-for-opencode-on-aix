@@ -62,12 +62,15 @@ What does not work
 
 Contents and changes
 --------------------
-- OpenCode 2.6.7 (MIT). This port adds an AIX build target and makes the data passed between
-  JavaScript and native code work on big-endian machines. The Claude Agent SDK is not included.
+- OpenCode, development version d31628b0, three days after 2.6.7 (MIT). This port adds an AIX build
+  target and makes the data passed between JavaScript and native code work on big-endian machines.
+  The Claude Agent SDK is not included.
 - The native part of OpenTUI 0.9.18 (MIT). The Zig code was converted to C and compiled for AIX. It
   includes lcms2, libwebp, stb, wuffs, Yoga, uucode, parts that come from Ghostty, and GCC's
   libstdc++ and libgcc (GPLv3 with the GCC Runtime Library Exception).
 - The official AIX build of Node.js 26.15.1, unchanged. Only lib/node is used.
 The changes are in opencode-aix-port.tar.gz in the source package.
 
-The license texts are in licenses/, next to this file.
+The license texts are in licenses/, next to this file. nodejs.txt covers Node.js and the code in it.
+npm-packages.txt and the npm-*.txt files cover the npm packages. Two of them publish no license text:
+@npmcli/agent (ISC) and spdx-license-ids (CC0-1.0).

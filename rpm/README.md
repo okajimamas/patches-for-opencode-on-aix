@@ -1,24 +1,17 @@
 # Build an rpm (optional)
 
-You do not need this to use OpenCode. This repository offers no ready-made packages. The rpm carries the license texts of the code built into the library.
+You do not need this to use OpenCode. This repository offers no ready-made packages.
+
+`collect-licenses.sh` collects the license texts of the native library, of the JavaScript parts, and of npm packages that come
+without one. The build of the bundle collects those of the other npm packages. Two npm packages publish no license text:
+`@npmcli/agent` (ISC) and `spdx-license-ids` (CC0-1.0).
+
 On Linux, in the directory that holds `opencode`, `opentui` and `native` from steps 1 and 2 of the [main README](../README.md):
 
 ```sh
 P=/path/to/this/repository
-N=opentui/packages/native
-mkdir -p native/licenses SOURCES SPECS
-cp $P/licenses/*.txt native/licenses/
-cp opentui/packages/core/THIRD_PARTY_LICENSES/GHOSTTY native/licenses/opentui-core-ghostty.txt
-cp $N/zig-deps/yoga/LICENSE native/licenses/yoga.txt
-cp $N/zig-deps/uucode-opentui/LICENSE.md native/licenses/uucode.txt
-cp $N/src/vendor/lcms2/LICENSE native/licenses/lcms2.txt
-cp $N/src/vendor/stb/LICENSE native/licenses/stb.txt
-cp $N/src/vendor/wuffs/LICENSE native/licenses/wuffs.txt
-cp $N/src/vendor/libwebp/COPYING native/licenses/libwebp.txt
-cp $N/src/vendor/libwebp/PATENTS native/licenses/libwebp-patents.txt
-G=https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-13.3.0
-curl -fsSL $G/COPYING3 -o native/licenses/gcc-gpl-3.0.txt
-curl -fsSL $G/COPYING.RUNTIME -o native/licenses/gcc-runtime-exception.txt
+mkdir -p SOURCES SPECS
+sh $P/rpm/collect-licenses.sh opencode opentui native/licenses
 
 tar --owner=root --group=root -czf SOURCES/opencode-2.6.7-aix-bundle.tar.gz -C opencode/packages/cli/dist-node .
 tar --owner=root --group=root -czf SOURCES/opentui-0.9.18-aix-native.tar.gz -C native .
