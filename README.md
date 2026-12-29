@@ -43,7 +43,8 @@ provider do not.
 ## Contents
 
 - `patches/opencode/`: adds an `aix-ppc64` Node.js bundle to OpenCode
-  (development version `d31628b0d7cfbd9cb68dad2ad7cdec9c70736371`, three days after the 2.6.7 release)
+  (development version `d31628b0d7cfbd9cb68dad2ad7cdec9c70736371`, three days after the 2.6.7 release), and replaces
+  one symbol of the progress display (U+2B1D) that DejaVu Sans Mono does not have
 - `patches/opentui/`: a small patch for OpenTUI 0.9.18
 - `zig-std/`: adds AIX to a copy of the Zig 0.17.1 standard library
 - `opentui/`: builds OpenTUI's native library for AIX
@@ -59,7 +60,7 @@ You need git and the Bun version that OpenCode asks for in its `package.json` (1
 P=/path/to/this/repository
 git clone https://github.com/anomalyco/opencode && cd opencode
 git checkout d31628b0d7cfbd9cb68dad2ad7cdec9c70736371
-git apply $P/patches/opencode/0001-aix-node-target.patch
+git apply $P/patches/opencode/0001-aix-node-target.patch $P/patches/opencode/0002-spinner-symbol.patch
 bun install --ignore-scripts
 cd packages/cli
 export OPENCODE_CHANNEL=aix OPENCODE_VERSION=2.6.7 OPENCODE_TARGET=aix-ppc64

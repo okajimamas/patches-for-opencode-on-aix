@@ -1,0 +1,13 @@
+diff --git a/packages/tui/src/ui/spinner.ts b/packages/tui/src/ui/spinner.ts
+index 756eda0cfb..fd9b9ebc2f 100644
+--- a/packages/tui/src/ui/spinner.ts
++++ b/packages/tui/src/ui/spinner.ts
+@@ -321,7 +321,7 @@ export function createFrames(options: KnightRiderOptions = {}): string[] {
+       // Default to blocks
+       // It's active if we have a valid color index that is within our colors array
+       const isActive = index >= 0 && index < trailOptions.colors.length
+-      return isActive ? "■" : "⬝"
++      return isActive ? "■" : "▪"
+     }).join("")
+   })
+ 

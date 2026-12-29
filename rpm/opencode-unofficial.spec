@@ -11,7 +11,7 @@
 
 Name:           opencode-unofficial
 Version:        2.6.7
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        OpenCode, an AI coding agent for the terminal (unofficial AIX port)
 License:        MIT AND Apache-2.0 AND ISC AND BSD-3-Clause AND BSD-2-Clause AND BlueOak-1.0.0 AND 0BSD AND CC0-1.0 AND CC-BY-3.0 AND Unicode-3.0 AND ICU AND NAIST-2003 AND Zlib AND GPL-3.0-or-later WITH GCC-exception-3.1
 URL:            https://github.com/anomalyco/opencode
@@ -72,6 +72,9 @@ chmod 755 $root/bin/opencode $root/lib/node "$root/lib/opencode/assets/@opentui/
 %{prefix_dir}
 
 %changelog
+* Tue Dec 29 2026 Unofficial AIX port - 2.6.7-6
+- Replace a symbol of the progress display that DejaVu Sans Mono does not have.
+
 * Sun Dec 27 2026 Unofficial AIX port - 2.6.7-5
 - Add missing license texts and complete the License tag.
 
